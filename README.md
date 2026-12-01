@@ -20,6 +20,10 @@ It is a research and engineering-quality library. It is **not** a replacement fo
 
 ## Install and run
 
+From PyPI (the import name and CLI stay `riskengine`): `pip install riskengine-var`
+
+From source:
+
 ```bash
 pip install -e .[dev]
 pytest -q                          # 54 tests
