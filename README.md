@@ -39,6 +39,29 @@ historical_var_es(pf.pnl_series().values, 0.99)             # VarResult(var, es,
 risk_contributions(pf.values, ledoit_wolf_cov(returns_df.values), 0.99, pf.assets)
 ```
 
+## Quickstart (offline, about 1 second)
+
+`python examples/quickstart.py` prints this:
+
+```
+historical    1-day 99% VaR      175,045   ES      203,873
+delta-normal  1-day 99% VaR      155,912   ES      178,622
+delta-t(5)    1-day 99% VaR      174,685   ES      231,141
+cornish-fisher 1-day 99% VaR      178,741
+
+Component VaR (sums to total):
+        value  marginal_var  component_var  pct_contribution
+A0  5000000.0      0.013863   69313.460843          0.444569
+A1  3000000.0      0.014816   44446.909497          0.285078
+A2  2000000.0      0.021076   42151.278718          0.270354
+```
+
+The Euler component VaRs sum to the delta-normal VaR (155,912). The delta-normal number is the lowest of the four on fat-tailed data, as it should be.
+
+## How it compares
+
+Side-by-side numbers against quantstats, Riskfolio-Lib and arch on the same data, with what matches and why the rest differs: [docs/COMPARISON.md](docs/COMPARISON.md). Short version: historical VaR matches Riskfolio-Lib exactly, parametric normal matches quantstats exactly, historical ES differs by a tail-average convention. riskengine does not fit GARCH models or optimise portfolios; use arch and Riskfolio-Lib for that.
+
 ## Validation
 
 Correctness is tested against closed forms (normal VaR/ES, Euler allocation, reverse-stress optimality, Pareto tail index recovery) and by property tests (ES >= VaR, hedged pair has zero risk, no look-ahead in backtests). Model adequacy is tested on 20 years of real ETF data: see [docs/VALIDATION.md](docs/VALIDATION.md). Most models **fail** the conditional coverage test, and the docs say so.
@@ -48,6 +71,7 @@ Correctness is tested against closed forms (normal VaR/ES, Euler allocation, rev
 - [docs/METHODOLOGY.md](docs/METHODOLOGY.md): formulas and conventions
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): modules and data flow
 - [docs/VALIDATION.md](docs/VALIDATION.md): real-data backtest results
+- [docs/COMPARISON.md](docs/COMPARISON.md): numbers vs other libraries
 - [docs/LIMITATIONS.md](docs/LIMITATIONS.md): what it does not do
 
 Not investment advice. MIT licensed.
