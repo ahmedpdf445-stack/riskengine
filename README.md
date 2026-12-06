@@ -20,9 +20,9 @@ It is a research and engineering-quality library. It is **not** a replacement fo
 
 ## Results
 
-![1-day 99% VaR coverage on eight ETFs, out of sample](https://raw.githubusercontent.com/ahmedpdf445-stack/ahmedpdf445-stack/main/assets/coverage-backtest.png)
+![1-day 99% VaR coverage on eight ETFs, out of sample](https://raw.githubusercontent.com/ahmedpdf445-stack/ahmedpdf445-stack/main/assets/coverage-backtest-v1.png)
 
-![Coverage as the out-of-sample sample grows](https://raw.githubusercontent.com/ahmedpdf445-stack/ahmedpdf445-stack/main/assets/5-riskengine-coverage.gif)
+![Coverage as the out-of-sample sample grows](https://raw.githubusercontent.com/ahmedpdf445-stack/ahmedpdf445-stack/main/assets/riskengine-coverage.gif)
 
 An eight-ETF portfolio (SPY, QQQ, EFA, EEM, TLT, LQD, GLD, VNQ) at static weights, 2006-12-04 to 2026-11-30, a 500-day rolling window, strictly out of sample. Seven estimators scored with Kupiec POF, Christoffersen independence and conditional coverage, the Basel traffic light and the Acerbi-Szekely ES test. **Six of the seven are rejected at 5%**, and the document says so: `docs/VALIDATION.md`. EVT-GPD passes but is fitted every fifth day, so it has low power. No model is declared best.
 
