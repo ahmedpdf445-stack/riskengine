@@ -20,7 +20,7 @@ It is a research and engineering-quality library. It is **not** a replacement fo
 
 ## Results
 
-![1-day 99% VaR coverage on eight ETFs, out of sample](https://raw.githubusercontent.com/ahmedpdf445-stack/ahmedpdf445-stack/main/assets/coverage-backtest-v1.png)
+![1-day 99% VaR coverage on eight ETFs, out of sample](https://raw.githubusercontent.com/ahmedpdf445-stack/ahmedpdf445-stack/main/assets/7-coverage-backtest.png)
 
 ![Coverage as the out-of-sample sample grows](https://raw.githubusercontent.com/ahmedpdf445-stack/ahmedpdf445-stack/main/assets/riskengine-coverage.gif)
 
