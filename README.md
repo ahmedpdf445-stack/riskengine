@@ -1,5 +1,7 @@
 # riskengine
 
+[![tests](https://github.com/ahmedpdf445-stack/riskengine/actions/workflows/tests.yml/badge.svg)](https://github.com/ahmedpdf445-stack/riskengine/actions/workflows/tests.yml)
+
 An open-source portfolio **market-risk engine** in Python: Value-at-Risk and Expected Shortfall by seven methods, extreme value theory, covariance estimation, risk decomposition, factor risk, stress and reverse stress testing, limit monitoring, VaR/ES backtesting, and report generation.
 
 It is a research and engineering-quality library. It is **not** a replacement for institutional platforms such as BlackRock Aladdin, which cover many asset classes, pricing models, proprietary data and regulatory workflows. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md) before relying on any number.
@@ -82,11 +84,46 @@ The Euler component VaRs sum to the delta-normal VaR (155,912). The delta-normal
 
 ## How it compares
 
-Side-by-side numbers against quantstats, Riskfolio-Lib and arch on the same data, with what matches and why the rest differs: [docs/COMPARISON.md](docs/COMPARISON.md). Short version: historical VaR matches Riskfolio-Lib exactly, parametric normal matches quantstats exactly, historical ES differs by a tail-average convention. riskengine does not fit GARCH models or optimise portfolios; use arch and Riskfolio-Lib for that.
+Same input for every library: the last 1000 daily returns of a static 50% SPY / 30% TLT / 20% GLD portfolio, adjusted closes from Yahoo Finance to 2026-12-04. 1-day 99% VaR and ES as a percentage of NAV. Versions used: quantstats 0.0.86, Riskfolio-Lib 7.0.1, arch 9.0.0, numpy 2.2.6, pandas 2.3.3. Every number is produced by `python examples/compare_libraries.py`, which is in the repo and can be rerun.
+
+| Library | Method | 1-day 99% VaR | 1-day 99% ES |
+|---|---|---:|---:|
+| riskengine | historical | 1.742% | 2.227% |
+| riskfolio-lib | VaR_Hist / CVaR_Hist | 1.742% | 2.276% |
+| quantstats | value_at_risk / expected_shortfall (default: parametric normal) | 1.553% | 1.786% |
+| riskengine | parametric normal | 1.553% | 1.786% |
+| riskengine | parametric Student-t(5) | 1.745% | 2.325% |
+| riskengine | filtered historical (EWMA 0.94) | 2.769% | 3.507% |
+| arch | GARCH(1,1)-t one-step forecast | 1.749% | 2.239% |
+
+Historical VaR matches Riskfolio-Lib exactly. Parametric normal VaR and ES match quantstats exactly, since that is its default method. Historical ES differs by a tail-average convention: riskengine averages the losses at or above the VaR observation, Riskfolio-Lib averages the worst `alpha*T` losses. The static-window rows describe the last 1000 days; the GARCH and filtered-historical rows are volatility-scaled forecasts for tomorrow, which is why they disagree when volatility has moved recently. This is one date and one portfolio, not a ranking of methods; for model adequacy over time see [docs/VALIDATION.md](docs/VALIDATION.md). riskengine does not fit GARCH models or optimise portfolios: use arch and Riskfolio-Lib for that. Full discussion: [docs/COMPARISON.md](docs/COMPARISON.md).
 
 ## Validation
 
 Correctness is tested against closed forms (normal VaR/ES, Euler allocation, reverse-stress optimality, Pareto tail index recovery) and by property tests (ES >= VaR, hedged pair has zero risk, no look-ahead in backtests). Model adequacy is tested on 20 years of real ETF data: see [docs/VALIDATION.md](docs/VALIDATION.md). Most models **fail** the conditional coverage test, and the docs say so.
+
+## The math
+
+Conventions: P&L is in currency, VaR and ES are positive losses, confidence `c = 0.99` means a 1% tail, positions are static linear (delta-one) exposures and returns are simple returns. `x` is the position vector, `Sigma` the covariance matrix, `sigma_p = sqrt(x' Sigma x)`.
+
+| Method | VaR | ES |
+|---|---|---|
+| Historical | `ceil(c*n)`-th smallest loss | mean of the losses at or above VaR |
+| Delta-normal | `z_c * sigma_p - mu` | `sigma_p * phi(z_c) / (1 - c) - mu` |
+| Delta-Student-t | `sqrt((nu-2)/nu) * t_nu^-1(c) * sigma - mu` | closed form from the t density |
+| Cornish-Fisher | `-(mu + z_cf * sd)` with `z_cf = z + (z^2-1)S/6 + (z^3-3z)K/24 - (2z^3-5z)S^2/36` | historical tail mean |
+| EWMA (RiskMetrics) | delta-normal on the `lambda = 0.94` covariance, zero mean | same as delta-normal |
+| Filtered historical | standardise returns by EWMA volatility, rescale to the next-day forecast, then historical | historical on the rescaled sample |
+| Monte Carlo | simulated quantile, multivariate normal or t, explicit seed | simulated tail mean |
+| EVT (peaks over threshold) | `u + (beta/xi) * ((n(1-c)/N_u)^-xi - 1)` | `(VaR + beta - xi*u) / (1 - xi)` |
+
+**Decomposition.** For delta-normal VaR, which is homogeneous of degree 1, the Euler component is `component_i = x_i * z * (Sigma x)_i / sigma_p`, and the components sum exactly to total VaR.
+
+**Reverse stress.** The smallest shock that loses `L` in the Mahalanobis metric is `s = -L * Sigma x / (x' Sigma x)`.
+
+**Backtests.** Exceptions are `I_t = 1{loss_t > VaR_t}`. Kupiec proportion-of-failures `LR ~ chi2(1)`; Christoffersen independence on the first-order Markov chain `LR ~ chi2(1)`, conditional coverage `chi2(2)`; Basel zones over 250 days at 99% (green 0 to 4, yellow 5 to 9, red 10+); Acerbi-Szekely `Z2 = sum(L_t * I_t / ES_t) / (T(1-c)) - 1`, where a positive value means ES is underestimated.
+
+The long version, with every convention and the caveats: [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
 
 ## Documentation
 
